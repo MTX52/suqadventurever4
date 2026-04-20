@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sūq Adventure — رحلة السوق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f08;
+    --parchment: #f4e8d0;
+    --parchment-deep: #e8d5a8;
+    --terracotta: #c4442b;
+    --terracotta-deep: #8b2e1f;
+    --saffron: #e89419;
+    --saffron-deep: #b8690f;
+    --indigo: #2d4a6b;
+    --indigo-deep: #1a2e44;
+    --olive: #6b6b2f;
+    --gold: #d4a03a;
+    --gold-light: #f0c860;
+    --shadow: rgba(26, 15, 8, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(196, 68, 43, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(232, 148, 25, 0.1) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, transparent 0, transparent 40px, rgba(139, 46, 31, 0.02) 40px, rgba(139, 46, 31, 0.02) 41px);
+  }
+
+  /* Decorative geometric pattern overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 50% 50%, transparent 20px, rgba(139, 46, 31, 0.03) 20px, rgba(139, 46, 31, 0.03) 22px, transparent 22px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 20px 0 30px;
+    position: relative;
+  }
+
+  header::after {
+    content: '❦';
+    display: block;
+    margin-top: 12px;
+    color: var(--terracotta);
+    font-size: 24px;
+  }
+
+  h1 {
+    font-family: 'Reem Kufi', serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 700;
+    color: var(--terracotta-deep);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+
+  h1 .ar {
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    color: var(--indigo-deep);
+    display: block;
+    font-size: 1.2em;
+    margin-bottom: 6px;
+    direction: rtl;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.7;
+    margin-top: 6px;
+    font-size: 17px;
+  }
+
+  /* HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+    padding: 18px;
+    background: linear-gradient(135deg, rgba(244, 232, 208, 0.9), rgba(232, 213, 168, 0.9));
+    border: 2px solid var(--terracotta-deep);
+    border-radius: 4px;
+    position: relative;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+
+  .hud::before, .hud::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--saffron-deep);
+    background: var(--parchment);
+  }
+  .hud::before { top: -8px; left: -8px; transform: rotate(45deg); }
+  .hud::after { bottom: -8px; right: -8px; transform: rotate(45deg); }
+
+  .hud-item {
+    text-align: center;
+    padding: 8px;
+    border-right: 1px dashed rgba(139, 46, 31, 0.3);
+  }
+  .hud-item:last-child { border-right: none; }
+
+  .hud-label {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--terracotta-deep);
+    margin-bottom: 4px;
+  }
+
+  .hud-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .hud-value .icon {
+    margin-right: 4px;
+    font-size: 22px;
+  }
+
+  .collected {
+    color: var(--saffron-deep);
+  }
+
+  /* Board */
+  .board-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  @media (min-width: 880px) {
+    .board-section {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  .board-container {
+    background: linear-gradient(135deg, #3d2817, #5c3a22);
+    border: 6px double var(--gold);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3), inset 0 0 40px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  /* Tile pattern on board background */
+  .board-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent 0, transparent 20px, rgba(212, 160, 58, 0.05) 20px, rgba(212, 160, 58, 0.05) 21px),
+      repeating-linear-gradient(-45deg, transparent 0, transparent 20px, rgba(212, 160, 58, 0.05) 20px, rgba(212, 160, 58, 0.05) 21px);
+    pointer-events: none;
+  }
+
+  .board-title {
+    font-family: 'Amiri', serif;
+    color: var(--gold-light);
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+    direction: rtl;
+    position: relative;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tile {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Reem Kufi', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    text-align: center;
+    padding: 4px;
+    position: relative;
+    cursor: default;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: 2px solid rgba(0,0,0,0.2);
+  }
+
+  .tile-icon {
+    font-size: 20px;
+    margin-bottom: 2px;
+    line-height: 1;
+  }
+
+  .tile-num {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 9px;
+    opacity: 0.6;
+    font-weight: 400;
+  }
+
+  .tile.calligraphy {
+    background: linear-gradient(135deg, #2d4a6b, #1a2e44);
+    color: #f0c860;
+  }
+
+  .tile.vocabulary {
+    background: linear-gradient(135deg, #c4442b, #8b2e1f);
+    color: #f4e8d0;
+  }
+
+  .tile.food {
+    background: linear-gradient(135deg, #e89419, #b8690f);
+    color: #1a0f08;
+  }
+
+  .tile.start {
+    background: linear-gradient(135deg, #6b6b2f, #4a4a20);
+    color: #f4e8d0;
+  }
+
+  .tile.finish {
+    background: linear-gradient(135deg, #d4a03a, #b8860f);
+    color: #1a0f08;
+    box-shadow: 0 0 20px rgba(212, 160, 58, 0.6);
+  }
+
+  .tile.current {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 3px var(--gold-light), 0 0 20px var(--gold-light);
+    z-index: 2;
+  }
+
+  .player-token {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--terracotta-deep));
+    border: 1px solid var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    animation: bounce 1.5s infinite ease-in-out;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  /* Side panel (dice + log) */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .dice-box {
+    background: var(--parchment-deep);
+    border: 2px solid var(--terracotta-deep);
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+
+  .dice-face {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 14px;
+    background: var(--parchment);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-weight: 700;
+    font-family: 'Reem Kufi', sans-serif;
+    color: var(--terracotta-deep);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.15), 0 3px 8px rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+  }
+
+  .dice-face.rolling {
+    animation: shake 0.4s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-15deg) scale(1.1); }
+    75% { transform: rotate(15deg) scale(1.1); }
+  }
+
+  .btn {
+    font-family: 'Reem Kufi', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 12px 22px;
+    border: 2px solid var(--ink);
+    background: var(--saffron);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn.primary {
+    background: var(--terracotta);
+    color: var(--parchment);
+  }
+
+  .log {
+    background: var(--parchment-deep);
+    border: 2px solid var(--indigo-deep);
+    border-radius: 6px;
+    padding: 16px;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 15px;
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+
+  .log-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--indigo-deep);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--indigo-deep);
+  }
+
+  .log-entry {
+    padding: 6px 0;
+    border-bottom: 1px dotted rgba(26, 15, 8, 0.2);
+    line-height: 1.5;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry.system { font-style: italic; color: var(--indigo-deep); }
+  .log-entry.success { color: var(--olive); font-weight: 600; }
+  .log-entry.miss { color: var(--terracotta-deep); }
+
+  /* Modal for challenges */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 15, 8, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--parchment);
+    border: 4px double var(--terracotta-deep);
+    border-radius: 8px;
+    max-width: 560px;
+    width: 100%;
+    padding: 32px 28px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    position: relative;
+    animation: modalIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-badge {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 6px 20px;
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-radius: 4px;
+  }
+
+  .modal h2 {
+    font-family: 'Amiri', serif;
+    font-size: 28px;
+    color: var(--terracotta-deep);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .arabic-display {
+    font-family: 'Amiri', serif;
+    font-size: 80px;
+    text-align: center;
+    color: var(--ink);
+    direction: rtl;
+    padding: 20px;
+    background: var(--parchment-deep);
+    border-radius: 6px;
+    margin: 16px 0;
+    line-height: 1;
+  }
+
+  .question-text {
+    font-size: 18px;
+    text-align: center;
+    margin: 16px 0;
+    line-height: 1.5;
+  }
+
+  .options {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .option {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    padding: 14px 18px;
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option:hover:not(:disabled) {
+    background: var(--saffron);
+    transform: translateX(4px);
+  }
+
+  .option .ar {
+    font-family: 'Amiri', serif;
+    font-size: 22px;
+    direction: rtl;
+  }
+
+  .option.correct {
+    background: #a8c090;
+    border-color: #4a6030;
+    color: #2a3818;
+  }
+
+  .option.wrong {
+    background: #d89a8e;
+    border-color: var(--terracotta-deep);
+  }
+
+  .option:disabled {
+    cursor: default;
+  }
+
+  .cultural-note {
+    background: rgba(45, 74, 107, 0.08);
+    border-left: 4px solid var(--indigo);
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.5;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .cultural-note strong {
+    font-style: normal;
+    font-family: 'Reem Kufi', sans-serif;
+    color: var(--indigo-deep);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .modal-close {
+    display: block;
+    margin: 18px auto 0;
+  }
+
+  /* Letter forms display */
+  .letter-forms {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .letter-form {
+    text-align: center;
+    padding: 12px 6px;
+    background: var(--parchment-deep);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .letter-form:hover:not(:disabled) {
+    background: var(--saffron);
+  }
+
+  .letter-form.correct {
+    background: #a8c090;
+    border-color: #4a6030;
+  }
+
+  .letter-form.wrong {
+    background: #d89a8e;
+  }
+
+  .letter-form .glyph {
+    font-family: 'Amiri', serif;
+    font-size: 38px;
+    display: block;
+    margin-bottom: 4px;
+    direction: rtl;
+  }
+
+  .letter-form .label {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 16px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+  }
+
+  /* Win screen */
+  .win-content {
+    text-align: center;
+    padding: 20px 10px;
+  }
+
+  .win-content .trophy {
+    font-size: 72px;
+    margin-bottom: 12px;
+    display: inline-block;
+    animation: spin 3s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--terracotta-deep);
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.6;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>
+      <span class="ar">رحلة السوق</span>
+      Sūq Adventure
+    </h1>
+    <p class="subtitle">A journey through the Arab marketplace</p>
+  </header>
+
+  <!-- HUD: position and collected tokens -->
+  <div class="hud">
+    <div class="hud-item">
+      <div class="hud-label">Position</div>
+      <div class="hud-value" id="position-display">Start</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">★ Calligraphy Stars</div>
+      <div class="hud-value"><span id="stars-count">0</span><span id="stars-check"></span></div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">◉ Vocabulary Coins</div>
+      <div class="hud-value"><span id="coins-count">0</span><span id="coins-check"></span></div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">✦ Spice Tokens</div>
+      <div class="hud-value"><span id="spices-count">0</span><span id="spices-check"></span></div>
+    </div>
+  </div>
+
+  <div class="board-section">
+    <div class="board-container">
+      <div class="board-title">السوق — The Marketplace</div>
+      <div class="board" id="board"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:#2d4a6b"></span>Calligraphy</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#c4442b"></span>Vocabulary</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#e89419"></span>Food & Tradition</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#6b6b2f"></span>Start</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#d4a03a"></span>Finish</div>
+      </div>
+    </div>
+
+    <div class="side-panel">
+      <div class="dice-box">
+        <div class="dice-face" id="dice">🎲</div>
+        <button class="btn primary" id="roll-btn">Roll the Dice</button>
+        <p style="margin-top: 12px; font-size: 13px; font-style: italic; opacity: 0.75;">
+          Collect one of each token, then reach the final tile to win.
+        </p>
+      </div>
+
+      <div class="log">
+        <div class="log-title">Journey Log</div>
+        <div id="log-entries">
+          <div class="log-entry system">أهلاً وسهلاً — Welcome to the sūq! Roll the dice to begin your journey.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    "He who travels has knowledge." — Arab proverb · مَن سَافَرَ عَرَف
+  </footer>
+</div>
+
+<!-- Challenge modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+// ============ CONTENT BANK ============
+
+// Calligraphy challenges: 4 forms (isolated, initial, medial, final)
+const CALLIGRAPHY = [
+  {
+    letter: 'Bā (ب)',
+    name: 'bāʾ',
+    forms: { isolated: 'ب', initial: 'بـ', medial: 'ـبـ', final: 'ـب' },
+    prompt: 'Which is the MEDIAL form of bāʾ (ب)?',
+    answer: 'medial',
+    note: 'Arabic letters change shape based on position. Bāʾ keeps its single dot below in every form.'
+  },
+  {
+    letter: 'Jīm (ج)',
+    name: 'jīm',
+    forms: { isolated: 'ج', initial: 'جـ', medial: 'ـجـ', final: 'ـج' },
+    prompt: 'Which is the INITIAL form of jīm (ج)?',
+    answer: 'initial',
+    note: 'Jīm, ḥāʾ, and khāʾ all share the same basic shape — only the dots distinguish them.'
+  },
+  {
+    letter: 'Sīn (س)',
+    name: 'sīn',
+    forms: { isolated: 'س', initial: 'سـ', medial: 'ـسـ', final: 'ـس' },
+    prompt: 'Which is the FINAL form of sīn (س)?',
+    answer: 'final',
+    note: 'The three teeth of sīn are preserved across all positions, though they flatten in initial and medial forms.'
+  },
+  {
+    letter: 'Mīm (م)',
+    name: 'mīm',
+    forms: { isolated: 'م', initial: 'مـ', medial: 'ـمـ', final: 'ـم' },
+    prompt: 'Which is the ISOLATED form of mīm (م)?',
+    answer: 'isolated',
+    note: 'Mīm is one of the most common letters — you see it in "Muhammad" (محمد) and countless other words.'
+  },
+  {
+    letter: 'ʿAyn (ع)',
+    name: 'ʿayn',
+    forms: { isolated: 'ع', initial: 'عـ', medial: 'ـعـ', final: 'ـع' },
+    prompt: 'Which is the MEDIAL form of ʿayn (ع)?',
+    answer: 'medial',
+    note: 'ʿAyn has no equivalent in English — it is a voiced pharyngeal sound made deep in the throat.'
+  },
+  {
+    letter: 'Kāf (ك)',
+    name: 'kāf',
+    forms: { isolated: 'ك', initial: 'كـ', medial: 'ـكـ', final: 'ـك' },
+    prompt: 'Which is the INITIAL form of kāf (ك)?',
+    answer: 'initial',
+    note: 'Kāf dramatically changes shape between its isolated/final form and its initial/medial form.'
+  }
+];
+
+// Vocabulary challenges: common words
+const VOCABULARY = [
+  {
+    word: 'مَرْحَبًا',
+    translit: 'marḥaban',
+    prompt: 'What does مَرْحَبًا mean?',
+    options: ['Goodbye', 'Hello / Welcome', 'Thank you', 'Please'],
+    answer: 1,
+    note: 'Marḥaban is a warm greeting used throughout the Arab world, literally meaning "welcome."'
+  },
+  {
+    word: 'شُكْراً',
+    translit: 'shukran',
+    prompt: 'What does شُكْراً mean?',
+    options: ['Sorry', 'Yes', 'Thank you', 'Goodbye'],
+    answer: 2,
+    note: 'The response "ʿafwan" (عفواً) means "you\'re welcome."'
+  },
+  {
+    word: 'أَحْمَر',
+    translit: 'aḥmar',
+    prompt: 'What color is أَحْمَر?',
+    options: ['Blue', 'Green', 'Yellow', 'Red'],
+    answer: 3,
+    note: 'Red is a color of celebration and power in Arab culture, often seen in rugs and festive textiles.'
+  },
+  {
+    word: 'ثَلاثَة',
+    translit: 'thalātha',
+    prompt: 'What number is ثَلاثَة?',
+    options: ['Two', 'Three', 'Five', 'Seven'],
+    answer: 1,
+    note: 'Arabic numerals (٠١٢٣٤٥٦٧٨٩) were the origin of the digits used worldwide today.'
+  },
+  {
+    word: 'كِتاب',
+    translit: 'kitāb',
+    prompt: 'What does كِتاب mean?',
+    options: ['Pen', 'Book', 'School', 'Paper'],
+    answer: 1,
+    note: 'The root k-t-b (ك-ت-ب) relates to writing — kātib means "writer," maktab means "office."'
+  },
+  {
+    word: 'ماء',
+    translit: 'māʾ',
+    prompt: 'What does ماء mean?',
+    options: ['Bread', 'Tea', 'Water', 'Milk'],
+    answer: 2,
+    note: 'Offering water to a guest is a fundamental gesture of hospitality in Arab tradition.'
+  },
+  {
+    word: 'بَيْت',
+    translit: 'bayt',
+    prompt: 'What does بَيْت mean?',
+    options: ['House', 'Car', 'Garden', 'Street'],
+    answer: 0,
+    note: 'Bayt also means "verse" in poetry — the home of a line of meaning.'
+  },
+  {
+    word: 'صَديق',
+    translit: 'ṣadīq',
+    prompt: 'What does صَديق mean?',
+    options: ['Brother', 'Neighbor', 'Friend', 'Teacher'],
+    answer: 2,
+    note: 'The root ṣ-d-q relates to truth and sincerity — a friend is literally "a truthful one."'
+  }
+];
+
+// Food & tradition challenges
+const FOOD = [
+  {
+    prompt: 'What is the main ingredient in falafel?',
+    options: ['Lentils', 'Chickpeas or fava beans', 'Rice', 'Wheat'],
+    answer: 1,
+    note: 'Egyptian falafel (taʿmiya) uses fava beans; Levantine falafel uses chickpeas. Both date back centuries.'
+  },
+  {
+    prompt: 'What do you typically say before eating a meal?',
+    options: ['Yalla', 'Marḥaban', 'Bismillāh (بسم الله)', 'Mabrūk'],
+    answer: 2,
+    note: '"Bismillāh" means "in the name of God." Afterward, "al-ḥamdu lillāh" (praise be to God) is said.'
+  },
+  {
+    prompt: 'Which dish is considered the national dish of Jordan?',
+    options: ['Shawarma', 'Mansaf', 'Kebab', 'Molokhia'],
+    answer: 1,
+    note: 'Mansaf — lamb cooked in fermented yogurt (jameed) served over rice — is eaten communally with the right hand.'
+  },
+  {
+    prompt: 'Knafeh (كنافة) is a dessert made with which ingredient?',
+    options: ['Chocolate', 'Cheese and shredded pastry', 'Dates and nuts', 'Apples'],
+    answer: 1,
+    note: 'Nablus, in Palestine, is especially famous for its knafeh — a warm cheese pastry soaked in rose-scented syrup.'
+  },
+  {
+    prompt: 'What is the main ingredient in hummus?',
+    options: ['Eggplant', 'Chickpeas and tahini', 'Yogurt', 'Tomatoes'],
+    answer: 1,
+    note: '"Ḥummuṣ" literally just means "chickpeas" in Arabic. The full name is ḥummuṣ bi-ṭaḥīna.'
+  },
+  {
+    prompt: 'What is traditionally served to welcome a guest?',
+    options: ['Cold water only', 'Coffee or tea with dates', 'Bread and salt', 'Fresh fruit'],
+    answer: 1,
+    note: 'Arabic coffee (قهوة عربية), often spiced with cardamom, is a cornerstone of hospitality across the Gulf and Levant.'
+  },
+  {
+    prompt: 'What does "ṣaḥtayn!" (صحتين) mean when said at a meal?',
+    options: ['Goodbye', 'Good morning', 'Two healths — enjoy your meal!', 'Thank you'],
+    answer: 2,
+    note: 'Literally "two healths," it is the Arabic equivalent of "bon appétit" — said before or after eating.'
+  },
+  {
+    prompt: 'Which spice blend is fundamental to Levantine cooking?',
+    options: ['Garam masala', 'Zaʿtar', 'Curry powder', 'Ras el hanout'],
+    answer: 1,
+    note: 'Zaʿtar blends thyme, sumac, sesame, and salt. Eaten with olive oil and bread, it is a breakfast staple.'
+  }
+];
+
+// ============ BOARD SETUP ============
+
+// 18-tile path around the sūq. Start, then alternating themed tiles, finish.
+const TILES = [
+  { type: 'start',       icon: '🏁', label: 'Sūq' },
+  { type: 'calligraphy', icon: '✎',  label: 'Scribe' },
+  { type: 'vocabulary',  icon: '💬', label: 'Greeter' },
+  { type: 'food',        icon: '🥙', label: 'Baker' },
+  { type: 'calligraphy', icon: '✎',  label: 'Ink Shop' },
+  { type: 'vocabulary',  icon: '💬', label: 'Textiles' },
+  { type: 'food',        icon: '☕', label: 'Coffee' },
+  { type: 'calligraphy', icon: '✎',  label: 'Bookseller' },
+  { type: 'vocabulary',  icon: '💬', label: 'Numbers' },
+  { type: 'food',        icon: '🍯', label: 'Sweets' },
+  { type: 'vocabulary',  icon: '💬', label: 'Colors' },
+  { type: 'calligraphy', icon: '✎',  label: 'Manuscript' },
+  { type: 'food',        icon: '🌿', label: 'Spices' },
+  { type: 'calligraphy', icon: '✎',  label: 'Lettering' },
+  { type: 'vocabulary',  icon: '💬', label: 'Phrases' },
+  { type: 'food',        icon: '🫓', label: 'Bread' },
+  { type: 'vocabulary',  icon: '💬', label: 'Farewell' },
+  { type: 'finish',      icon: '★',  label: 'Gate' }
+];
+
+// ============ STATE ============
+
+const state = {
+  position: 0,
+  stars: 0,       // calligraphy
+  coins: 0,       // vocabulary
+  spices: 0,      // food
+  rolling: false,
+  awaitingAnswer: false
+};
+
+// ============ RENDERING ============
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  TILES.forEach((tile, idx) => {
+    const el = document.createElement('div');
+    el.className = `tile ${tile.type}`;
+    if (idx === state.position) el.classList.add('current');
+    el.innerHTML = `
+      <span class="tile-num">${idx}</span>
+      <span class="tile-icon">${tile.icon}</span>
+      <span>${tile.label}</span>
+      ${idx === state.position ? '<div class="player-token"></div>' : ''}
+    `;
+    board.appendChild(el);
+  });
+}
+
+function updateHUD() {
+  document.getElementById('position-display').textContent =
+    state.position === 0 ? 'Start' :
+    state.position === TILES.length - 1 ? 'Gate' :
+    `${state.position} / ${TILES.length - 1}`;
+
+  document.getElementById('stars-count').textContent = state.stars;
+  document.getElementById('coins-count').textContent = state.coins;
+  document.getElementById('spices-count').textContent = state.spices;
+
+  document.getElementById('stars-check').textContent = state.stars > 0 ? ' ✓' : '';
+  document.getElementById('coins-check').textContent = state.coins > 0 ? ' ✓' : '';
+  document.getElementById('spices-check').textContent = state.spices > 0 ? ' ✓' : '';
+
+  // update colors when collected
+  const setColor = (id, got) => {
+    const el = document.getElementById(id);
+    el.parentElement.style.color = got ? 'var(--saffron-deep)' : 'var(--ink)';
+  };
+  setColor('stars-count', state.stars > 0);
+  setColor('coins-count', state.coins > 0);
+  setColor('spices-count', state.spices > 0);
+}
+
+function log(message, cls = '') {
+  const entries = document.getElementById('log-entries');
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${cls}`;
+  entry.innerHTML = message;
+  entries.appendChild(entry);
+  entries.scrollTop = entries.scrollHeight;
+}
+
+// ============ DICE & MOVEMENT ============
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function rollDice() {
+  if (state.rolling || state.awaitingAnswer) return;
+  state.rolling = true;
+  const btn = document.getElementById('roll-btn');
+  btn.disabled = true;
+
+  const dice = document.getElementById('dice');
+  dice.classList.add('rolling');
+
+  // quick roll animation
+  let ticks = 0;
+  const iv = setInterval(() => {
+    dice.textContent = Math.floor(Math.random() * 6) + 1;
+    ticks++;
+    if (ticks > 8) {
+      clearInterval(iv);
+      const result = Math.floor(Math.random() * 6) + 1;
+      dice.textContent = result;
+      dice.classList.remove('rolling');
+      log(`🎲 You rolled a <strong>${result}</strong>.`);
+      movePlayer(result);
+    }
+  }, 60);
+}
+
+function movePlayer(steps) {
+  const finishPos = TILES.length - 1;  // Gate
+  const targetPos = state.position + steps;
+  const hasAllTokens = state.stars > 0 && state.coins > 0 && state.spices > 0;
+
+  let landingPos;
+  let bypassedGate = false;
+
+  if (hasAllTokens && targetPos >= finishPos) {
+    // Player is ready and their roll reaches or passes the Gate — win.
+    landingPos = finishPos;
+  } else if (!hasAllTokens && targetPos >= finishPos) {
+    // Player is not ready. The Gate and Start are skipped entirely —
+    // the challenge tiles (1..finishPos-1) form a loop.
+    // Count movement through those tiles only.
+    const loopSize = finishPos - 1;  // number of challenge tiles (e.g. 16)
+    // Convert current position to a loop index (1..loopSize  ->  0..loopSize-1),
+    // then advance by steps and wrap.
+    const currentLoopIdx = state.position === 0 ? 0 : (state.position - 1);
+    const newLoopIdx = (currentLoopIdx + steps) % loopSize;
+    landingPos = newLoopIdx + 1;  // back to tile index (1..loopSize)
+    bypassedGate = true;
+  } else {
+    // Normal move — no gate involvement.
+    landingPos = targetPos;
+  }
+
+  state.position = landingPos;
+  renderBoard();
+  updateHUD();
+
+  const tile = TILES[landingPos];
+
+  if (tile.type === 'finish') {
+    // Only reachable when the player has all tokens — guaranteed win
+    handleFinish();
+  } else if (bypassedGate) {
+    // Player bypassed the gate without tokens — show the "Not ready" popup,
+    // then trigger the challenge for the tile they actually landed on.
+    log(`You approach the Gate — but without all three tokens, the keeper turns you away. You circle back into the sūq.`, 'miss');
+    showNotReady(() => {
+      // After closing the "Not ready" modal, play the tile's challenge if applicable
+      if (tile.type === 'calligraphy' || tile.type === 'vocabulary' || tile.type === 'food') {
+        setTimeout(() => triggerChallenge(tile.type), 300);
+      }
+    });
+  } else if (tile.type === 'start') {
+    // unlikely in normal play; skip gracefully
+    state.rolling = false;
+    document.getElementById('roll-btn').disabled = false;
+  } else {
+    // trigger challenge after a beat
+    setTimeout(() => triggerChallenge(tile.type), 500);
+  }
+}
+
+// ============ CHALLENGES ============
+
+function triggerChallenge(type) {
+  state.awaitingAnswer = true;
+  state.rolling = false;
+
+  if (type === 'calligraphy') showCalligraphy();
+  else if (type === 'vocabulary') showVocabulary();
+  else if (type === 'food') showFood();
+}
+
+function showCalligraphy() {
+  const c = pick(CALLIGRAPHY);
+  const formKeys = ['isolated', 'initial', 'medial', 'final'];
+  // shuffle for display
+  const order = [...formKeys].sort(() => Math.random() - 0.5);
+
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div class="modal-badge">Calligraphy · الخط</div>
+    <h2>The Scribe's Stall</h2>
+    <p class="question-text">${c.prompt}</p>
+    <div class="letter-forms" id="forms">
+      ${order.map(f => `
+        <button class="letter-form" data-form="${f}">
+          <span class="glyph">${c.forms[f]}</span>
+          <span class="label">${f}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="challenge-feedback"></div>
+  `;
+
+  document.getElementById('modal').classList.add('active');
+
+  modal.querySelectorAll('.letter-form').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.form;
+      const correct = chosen === c.answer;
+      modal.querySelectorAll('.letter-form').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.form === c.answer) b.classList.add('correct');
+        else if (b === btn) b.classList.add('wrong');
+      });
+      finishChallenge('calligraphy', correct, c.letter, c.note);
+    });
+  });
+}
+
+function showVocabulary() {
+  const v = pick(VOCABULARY);
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div class="modal-badge">Vocabulary · مفردات</div>
+    <h2>Word of the Merchant</h2>
+    <div class="arabic-display">${v.word}</div>
+    <p style="text-align:center; font-style:italic; opacity:0.7; margin-bottom:10px;">(${v.translit})</p>
+    <p class="question-text">${v.prompt}</p>
+    <div class="options" id="opts">
+      ${v.options.map((o, i) => `<button class="option" data-i="${i}">${o}</button>`).join('')}
+    </div>
+    <div id="challenge-feedback"></div>
+  `;
+  document.getElementById('modal').classList.add('active');
+
+  modal.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const chosen = parseInt(btn.dataset.i);
+      const correct = chosen === v.answer;
+      modal.querySelectorAll('.option').forEach((b, i) => {
+        b.disabled = true;
+        if (i === v.answer) b.classList.add('correct');
+        else if (i === chosen) b.classList.add('wrong');
+      });
+      finishChallenge('vocabulary', correct, `${v.word} (${v.translit})`, v.note);
+    });
+  });
+}
+
+function showFood() {
+  const f = pick(FOOD);
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div class="modal-badge">Food & Tradition · طعام</div>
+    <h2>At the Spice Merchant</h2>
+    <p class="question-text">${f.prompt}</p>
+    <div class="options" id="opts">
+      ${f.options.map((o, i) => `<button class="option" data-i="${i}">${o}</button>`).join('')}
+    </div>
+    <div id="challenge-feedback"></div>
+  `;
+  document.getElementById('modal').classList.add('active');
+
+  modal.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const chosen = parseInt(btn.dataset.i);
+      const correct = chosen === f.answer;
+      modal.querySelectorAll('.option').forEach((b, i) => {
+        b.disabled = true;
+        if (i === f.answer) b.classList.add('correct');
+        else if (i === chosen) b.classList.add('wrong');
+      });
+      finishChallenge('food', correct, null, f.note);
+    });
+  });
+}
+
+function finishChallenge(type, correct, subject, note) {
+  const tokenMap = {
+    calligraphy: { key: 'stars',  name: 'Calligraphy Star', icon: '★' },
+    vocabulary:  { key: 'coins',  name: 'Vocabulary Coin',  icon: '◉' },
+    food:        { key: 'spices', name: 'Spice Token',      icon: '✦' }
+  };
+  const t = tokenMap[type];
+
+  const feedback = document.getElementById('challenge-feedback');
+  let html = '';
+  if (correct) {
+    state[t.key]++;
+    html = `<div class="cultural-note" style="border-left-color: var(--olive); background: rgba(107,107,47,0.1);">
+      <strong>✓ Correct!</strong>
+      You earned a ${t.icon} ${t.name}.
+    </div>`;
+    if (subject) {
+      log(`✓ Correct — you identified <strong>${subject}</strong>. Earned ${t.icon} ${t.name}.`, 'success');
+    } else {
+      log(`✓ Correct! Earned ${t.icon} ${t.name}.`, 'success');
+    }
+  } else {
+    html = `<div class="cultural-note" style="border-left-color: var(--terracotta-deep); background: rgba(196,68,43,0.1);">
+      <strong>✗ Not quite</strong>
+      No token this time — the correct answer is highlighted above.
+    </div>`;
+    log(`✗ Not quite — no ${t.name} this turn.`, 'miss');
+  }
+
+  html += `<div class="cultural-note"><strong>Did you know?</strong>${note}</div>
+    <button class="btn modal-close" id="close-modal">Continue Journey</button>`;
+
+  feedback.innerHTML = html;
+  updateHUD();
+
+  document.getElementById('close-modal').addEventListener('click', closeModal);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  state.awaitingAnswer = false;
+  state.rolling = false;
+  document.getElementById('roll-btn').disabled = false;
+}
+
+// ============ WIN CONDITION ============
+
+function handleFinish() {
+  // Only called when the player has all tokens and reaches the gate
+  state.awaitingAnswer = true;
+
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div class="modal-badge">Victory · نصر</div>
+    <div class="win-content">
+      <div class="trophy">🏆</div>
+      <h2>مبروك! Mabrūk!</h2>
+      <p style="font-size:20px; margin: 14px 0;">You've mastered the sūq.</p>
+      <p style="font-style: italic; opacity: 0.8; margin-bottom: 16px;">
+        You collected all three tokens and reached the final gate —
+        a true traveler of calligraphy, words, and taste.
+      </p>
+      <div class="cultural-note">
+        <strong>Final blessing</strong>
+        "إلى اللقاء" — <em>ilā al-liqāʾ</em> — "until we meet again."
+        Thank you for journeying through Arab culture!
+      </div>
+      <button class="btn modal-close" onclick="location.reload()">Play Again</button>
+    </div>
+  `;
+  log(`🏆 You reached the Gate with all tokens — <strong>you win!</strong>`, 'success');
+  document.getElementById('modal').classList.add('active');
+}
+
+function showNotReady(afterClose) {
+  // Shown when the player's roll would have reached/passed the gate
+  // but they don't have all three tokens. They wrap around and land
+  // on a challenge tile on the other side of the Gate.
+  state.awaitingAnswer = true;
+
+  const missing = [];
+  if (state.stars === 0) missing.push('★ Calligraphy Star');
+  if (state.coins === 0) missing.push('◉ Vocabulary Coin');
+  if (state.spices === 0) missing.push('✦ Spice Token');
+
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <div class="modal-badge">The Gate</div>
+    <h2>Not quite ready...</h2>
+    <p class="question-text">
+      The keeper of the Gate asks for all three tokens.
+      You still need: <strong>${missing.join(', ')}</strong>.
+    </p>
+    <div class="cultural-note">
+      <strong>Keep going</strong>
+      The Gate turns you back into the sūq. Keep rolling — every stall is another chance to earn the token you need.
+    </div>
+    <button class="btn modal-close" id="close-modal">Continue</button>
+  `;
+  document.getElementById('modal').classList.add('active');
+  document.getElementById('close-modal').addEventListener('click', () => {
+    document.getElementById('modal').classList.remove('active');
+    state.awaitingAnswer = false;
+    state.rolling = false;
+    document.getElementById('roll-btn').disabled = false;
+    if (typeof afterClose === 'function') afterClose();
+  });
+}
+
+// ============ INIT ============
+
+document.getElementById('roll-btn').addEventListener('click', rollDice);
+
+// Close modal on overlay click (not content click) — but only after answer
+document.getElementById('modal').addEventListener('click', (e) => {
+  if (e.target.id === 'modal' && document.getElementById('close-modal')) {
+    document.getElementById('close-modal').click();
+  }
+});
+
+renderBoard();
+updateHUD();
+</script>
+</body>
+</html>
